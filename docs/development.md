@@ -8,6 +8,7 @@
 | `lib/` | The CLI's modules: `lib/commands/` has one module per command; the rest is shared (sandbox creation, repo setup, sbx, GitHub App and owner API access, repo checks, workflow patches). |
 | `kits/base/` | The `base` kit, applied to every sandbox: managed Claude Code settings, the destructive-command blocker (`dcg/`) and the work-tree snapshot hook (`snapshot/`). |
 | `kits/node-web/` | The `node-web` stack kit (`--stack node-web`): mise, corepack, Playwright OS packages and its extra network destinations. |
+| `kits/godot/` | The `godot` stack kit (`--stack godot`): a virtual display, software OpenGL and Vulkan, Godot's run-time libraries and its extra network destination. |
 | `fixture/` | The fixture app (Vite React, Postgres, Vitest, Playwright), published as `karu31/sandbox-fixture`, which `selftest` checks the kits against. |
 | `test/`, `test-support/` | `node --test` suites and their fakes (see [Tests](#tests)). |
 | `docs/` | The setup guide, the repo requirements, and the CLI, kits and development references. |
@@ -55,6 +56,13 @@ node --test test\snapshot.test.js
 ```
 set AGENT_SANDBOXES_KIT_TESTS=1
 node --test test\node-web.test.js
+```
+
+`test/godot.test.js` is an in-sandbox suite only (same gate, a `godot-test-<pid>` sandbox). It checks that every OS package is installed, that no Godot ships with the kit, and that the official Godot build draws with software OpenGL on a virtual display.
+
+```
+set AGENT_SANDBOXES_KIT_TESTS=1
+node --test test\godot.test.js
 ```
 
 `test/setup.test.js` runs repo setup through `new-sandbox` and `setup` against the fake `sbx`: where the steps come from, their order, a failing step, retrying, invalid files and a missing sandbox.

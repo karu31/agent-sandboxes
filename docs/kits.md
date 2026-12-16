@@ -12,6 +12,12 @@ Kits live in `kits/<name>/` as an sbx v3 kit: a `<name>.yaml` descriptor and a `
   - **Network:** `balanced` already allows the npm and Yarn registries, nodejs.org, mise, GitHub, Docker Hub, the Debian mirrors and `cdn.playwright.dev`. `network-allow.txt` adds Playwright's fallback download host, `playwright.download.prss.microsoft.com:443`.
   - mise's config (`/etc/mise/config.toml`), the binary and the hook are root-owned and read-only. To bump mise, change `MISE_VERSION` and `MISE_SHA256` (the sha256 of `mise-v<version>-linux-x64-musl` from the release's `SHASUMS256.txt`) in `kits/node-web/node-web.dockerfile`.
 
+- `godot` (stack, `--stack godot`): a mixin for Godot 4 games. It ships no Godot, export templates or linters: each repo pins and installs its own, from GitHub releases.
+  - **Drawing:** `xvfb-run` gives Godot a virtual display, and Mesa draws OpenGL and Vulkan on the CPU: there is no GPU. Mesa is Debian 13's, so pictures may differ slightly from ones made with another version.
+  - **OS packages:** `godot-deps.txt` (also the ones Playwright's headless Chromium needs, to check web exports) is installed by a root install hook when the sandbox is created, which adds about 40 seconds to `sbx create`.
+  - **Python tools:** `uv` already ships with the stock `claude` workload.
+  - **Network:** `balanced` already allows GitHub and its release downloads, PyPI and `cdn.playwright.dev`. `network-allow.txt` adds `codeberg.org:443`, where GodotSteam is released.
+
 ## Destructive-command blocker
 
 The `base` kit installs [dcg](https://github.com/Dicklesworthstone/destructive_command_guard) (destructive_command_guard) as a managed `PreToolUse` hook for the `Bash`, `PowerShell` and `Monitor` tools (ADR-0002). It's an accident guard, not a security boundary: the agent has `sudo`. The real boundaries are the microVM, the App's permissions and the repo rulesets.

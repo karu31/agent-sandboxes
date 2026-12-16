@@ -1,0 +1,23 @@
+# syntax=docker/sandbox-kit:3
+# The godot stack kit: a mixin applied after base. It adds the OS packages
+# Godot 4 needs to import, test and draw on a virtual display, but no Godot and
+# no linters: each repo pins and installs its own. Python tools run through uv,
+# which the stock claude workload already ships.
+schemaVersion: "3"
+kind: mixin
+displayName: agent-sandboxes godot
+description: Virtual display, software OpenGL and Vulkan, and Godot's run-time libraries for Godot 4 games
+provides: ["agent-sandboxes-godot@0.1.0"]
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        # A mixin is a file overlay, so packages are installed once, when the
+        # sandbox is created.
+        - command: >-
+            apt-get update -q
+            && grep -v '^#' /usr/local/share/agent-sandboxes/godot-deps.txt
+            | DEBIAN_FRONTEND=noninteractive xargs apt-get install -y -q --no-install-recommends
+          user: "0"
+          description: Install the OS packages Godot needs

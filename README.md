@@ -20,7 +20,7 @@ node C:\src\agent-sandboxes\bin\agent-sandboxes.js new-sandbox <owner/repo> --st
 ssh <repo>.sbx
 ```
 
-Leave out `--stack node-web` if the repo isn't a Node web app.
+Use `--stack godot` for a Godot 4 game, and leave out `--stack` for anything else.
 
 ## Commands
 
@@ -38,7 +38,7 @@ Leave out `--stack node-web` if the repo isn't a Node web app.
 - [Setup guide](docs/setup.md): set up a machine, add a repo, attach an IDE.
 - [Repo requirements](docs/repo-requirements.md): what a repo needs before an agent may merge there.
 - [CLI reference](docs/cli.md): every command, option and error.
-- [Kits](docs/kits.md): what `base` and `node-web` install, the blocker and the snapshots.
+- [Kits](docs/kits.md): what `base`, `node-web` and `godot` install, the blocker and the snapshots.
 - [Development](docs/development.md): repo layout and tests.
 - [Decisions](docs/adr/): why it works this way.
 

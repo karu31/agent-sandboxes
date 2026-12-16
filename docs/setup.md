@@ -56,7 +56,7 @@ What you end up with:
    sbx policy init balanced
    ```
 
-   `new-sandbox` runs this itself when no policy exists yet, and stops if the global policy is another preset (`sbx policy reset`, then `sbx policy init balanced`, fixes that). Stack kits may need a few destinations beyond `balanced`: `new-sandbox --stack <kit>` adds the ones listed in `kits/<kit>/network-allow.txt` as global allow rules (for `node-web`, `playwright.download.prss.microsoft.com:443`). See them with `sbx policy ls`.
+   `new-sandbox` runs this itself when no policy exists yet, and stops if the global policy is another preset (`sbx policy reset`, then `sbx policy init balanced`, fixes that). Stack kits may need a few destinations beyond `balanced`: `new-sandbox --stack <kit>` adds the ones listed in `kits/<kit>/network-allow.txt` as global allow rules (for `node-web`, `playwright.download.prss.microsoft.com:443`; for `godot`, `codeberg.org:443`). See them with `sbx policy ls`.
 4. **SSH integration**, to attach an IDE or a terminal to a sandbox (section 9):
 
    ```powershell
@@ -156,7 +156,7 @@ Before an agent merges anything there, make the repo meet the [repo requirements
 agent-sandboxes new-sandbox <owner/repo> [--stack <kit>] [--memory <size>] [--cpus <n>]
 ```
 
-For a Node web app, add `--stack node-web`. Without `--stack`, the sandbox gets only the `base` kit. `--memory` and `--cpus` limit the sandbox's resources ([below](#sizing-sandboxes)). For example:
+For a Node web app, add `--stack node-web`. For a Godot 4 game, add `--stack godot`. Without `--stack`, the sandbox gets only the `base` kit. `--memory` and `--cpus` limit the sandbox's resources ([below](#sizing-sandboxes)). For example:
 
 ```
 > agent-sandboxes new-sandbox karu31/sandbox-fixture
@@ -185,7 +185,7 @@ In order, it:
 7. Installs the Claude plugins the repo enables ([below](#claude-plugins)).
 8. Runs the repo's setup steps, if any are defined (below).
 
-The first run, and the first run after a kit changes, also builds the kits: sbx starts an `sbx-kit-builder` sandbox for that and caches the result, so it takes longer. Once the kits are cached, creating a sandbox takes about 15 seconds with `base` alone, and about 2 more minutes with `node-web`, which installs Playwright's OS packages. Progress goes to stderr.
+The first run, and the first run after a kit changes, also builds the kits: sbx starts an `sbx-kit-builder` sandbox for that and caches the result, so it takes longer. Once the kits are cached, creating a sandbox takes about 15 seconds with `base` alone, and about 2 more minutes with `node-web`, which installs Playwright's OS packages, or about 40 more seconds with `godot`. Progress goes to stderr.
 
 If it fails before the clone is done, it says the sandbox is incomplete: remove the sandbox (`sbx stop <name>`, then `sbx rm <name>`), fix the cause, and run it again. The common causes:
 
