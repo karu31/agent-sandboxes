@@ -1,0 +1,26 @@
+# dcg config for the base kit's destructive-command blocker (ADR-0002).
+# Installed root-owned and read-only at /etc/dcg/config.toml. The managed hook
+# runs dcg with DCG_CONFIG pinned to this file, so a user-level
+# ~/.config/dcg/config.toml can't relax it.
+
+[general]
+# Otherwise dcg rewrites ~/.claude/settings.json on every run to add its hook.
+self_heal_hook = false
+check_updates = false
+
+[packs]
+enabled = ["containers.docker", "containers.compose", "database.postgresql"]
+custom_paths = ["/etc/dcg/packs/*.yaml"]
+
+[output]
+# Replaces dcg's closing instruction in the denial reason Claude reads.
+denial_trailer = "This guard was set by the sandbox owner. Do not reword, wrap, split or otherwise work around this command, and do not try to approve it yourself. Stop and ask the owner, quoting the exact command you tried to run and why you need it. The owner decides whether it runs."
+
+# Local branch deletion is routine in worktree flows and not one of the agreed groups.
+[policy.rules]
+"core.git:branch-delete" = "log"
+"core.git:branch-force-delete" = "log"
+
+# Allow build output / dependency dirs; every other rm -rf target keeps its rule.
+[rules."core.filesystem:rm-rf-general"]
+exempt_target_globs = ["**/node_modules", "**/node_modules/**", "**/dist", "**/build", "**/.next", "**/coverage", "**/.turbo", "**/out"]

@@ -1,0 +1,18 @@
+# Local Postgres for the Vitest test. The data lives in a tmpfs, so there's no
+# Docker volume to clean up: `docker compose down` removes everything.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: fixture
+      POSTGRES_PASSWORD: fixture
+      POSTGRES_DB: fixture
+    ports:
+      - "127.0.0.1:5432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "fixture", "-d", "fixture"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

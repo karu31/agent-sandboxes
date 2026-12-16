@@ -1,0 +1,8 @@
+{
+  "steps": [
+    { "name": "node", "run": "mise install" },
+    { "name": "dependencies", "run": "pnpm install --frozen-lockfile" },
+    { "name": "browser", "run": "pnpm exec playwright install chromium" },
+    { "name": "services", "run": "docker compose up --detach --wait" }
+  ]
+}

@@ -1,0 +1,2 @@
+# The kit files are read in a Linux VM, so they keep LF endings in Windows clones too.
+kits/** text eol=lf

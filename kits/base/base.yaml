@@ -1,0 +1,12 @@
+# syntax=docker/sandbox-kit:3
+# The base kit: a mixin on the stock `claude` workload (ADR-0004). The workload
+# already ships Claude Code, git, gh, the sbx proxy credential wiring and sudo
+# for the agent user. This kit adds the root-owned Claude Code managed settings,
+# the destructive-command blocker (dcg with its config and custom pack) and the
+# work-tree snapshot hook. It also carries the owner's Claude Code user settings,
+# which `new-sandbox` merges into ~/.claude/settings.json.
+schemaVersion: "3"
+kind: mixin
+displayName: agent-sandboxes base
+description: Root-owned, read-only Claude Code managed settings, destructive-command blocker and work-tree snapshot hook for agent-sandboxes
+provides: ["agent-sandboxes-base@0.4.0"]

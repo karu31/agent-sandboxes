@@ -1,0 +1,39 @@
+schema_version: 1
+id: sandbox.guard
+name: Sandbox guard (gaps in dcg built-ins)
+version: 0.1.0
+description: Rule groups the built-in dcg packs do not cover for agent sandboxes.
+keywords:
+  - stash
+  - prisma
+  - push
+  - dcg
+destructive_patterns:
+  - name: stash-drop
+    pattern: '\bgit\s+(?:\S+\s+)*stash\s+drop\b'
+    executables: [git]
+    severity: high
+    description: git stash drop deletes a stash permanently; ask the owner first.
+  - name: prisma-migrate-reset
+    pattern: '\bprisma\s+migrate\s+reset\b'
+    severity: high
+    description: prisma migrate reset drops the dev database; ask the owner first.
+  - name: prisma-force-reset
+    pattern: '\bprisma\s+db\s+push\b(?:\s+\S+)*\s+--force-reset\b'
+    severity: high
+    description: prisma db push --force-reset wipes the dev database; ask the owner first.
+  - name: push-delete-flag
+    pattern: '\bgit\s+(?:\S+\s+)*push\b(?:\s+\S+)*\s+(?:--delete|-d)\b'
+    executables: [git]
+    severity: high
+    description: Deleting a remote branch is not allowed from the sandbox; ask the owner.
+  - name: push-delete-refspec
+    pattern: '\bgit\s+(?:\S+\s+)*push\b(?:\s+\S+)*\s+:\S+'
+    executables: [git]
+    severity: high
+    description: Pushing an empty refspec deletes a remote branch; ask the owner.
+  - name: guard-self-approval
+    pattern: '\bdcg\s+(?:allow-once|allow|allowlist\s+add|uninstall)\b'
+    executables: [dcg]
+    severity: high
+    description: Only the owner may grant dcg exceptions; ask the owner.

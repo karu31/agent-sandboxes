@@ -1,0 +1,15 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Spike hello kit
+description: Trivial mixin from the sbx spike - adds a root-owned read-only command and a startup hook
+provides: ["spike-hello@0.1.0"]
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - command: [sh, -c, "date -u +%FT%TZ > /tmp/spike-hello-started"]
+          user: "0"
+          background: false
+          description: Record that the kit's startup hook ran

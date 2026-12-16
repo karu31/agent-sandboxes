@@ -1,0 +1,16 @@
+[general]
+self_heal_hook = false
+check_updates = false
+
+[packs]
+enabled = ["containers.docker", "containers.compose", "database.postgresql"]
+custom_paths = ["/etc/dcg/packs/*.yaml"]
+
+# Local branch deletion is routine in worktree flows and not one of the agreed groups.
+[policy.rules]
+"core.git:branch-delete" = "log"
+"core.git:branch-force-delete" = "log"
+
+# Allow build output / dependency dirs; every other rm -rf target keeps its rule.
+[rules."core.filesystem:rm-rf-general"]
+exempt_target_globs = ["**/node_modules", "**/node_modules/**", "**/dist", "**/build", "**/.next", "**/coverage", "**/.turbo", "**/out"]

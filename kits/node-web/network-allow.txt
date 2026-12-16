@@ -1,0 +1,8 @@
+# Network destinations the node-web stack needs beyond the balanced preset.
+# Local sbx policy is global, so `new-sandbox --stack node-web` adds the ones
+# the global policy doesn't allow yet, with `sbx policy allow network`.
+# balanced already allows the npm and Yarn registries, nodejs.org, mise, GitHub,
+# Docker Hub, the Debian mirrors and cdn.playwright.dev.
+#
+# Playwright's fallback host for browser downloads, used when cdn.playwright.dev fails.
+playwright.download.prss.microsoft.com:443

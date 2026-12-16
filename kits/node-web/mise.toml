@@ -1,0 +1,11 @@
+# System-wide mise settings for the node-web kit (/etc/mise/config.toml).
+# No tools are pinned here: each repo picks its own Node version.
+[settings]
+# Read the repo's .nvmrc and .node-version (.tool-versions is always read).
+idiomatic_version_file_enable_tools = ["node"]
+
+[hooks]
+# Enable corepack in every Node version mise installs, so pnpm and yarn follow
+# the repo's `packageManager` field. Node 25+ no longer bundles corepack, which
+# mise's own `node.corepack` setting doesn't handle.
+postinstall = "/usr/local/libexec/agent-sandboxes/corepack-enable"

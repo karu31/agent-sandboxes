@@ -1,0 +1,16 @@
+{
+  "name": "agent-sandboxes",
+  "private": true,
+  "license": "MIT",
+  "description": "Host CLI for Docker Sandboxes (sbx) agent sandboxes",
+  "type": "module",
+  "bin": {
+    "agent-sandboxes": "bin/agent-sandboxes.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

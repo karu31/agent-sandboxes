@@ -1,0 +1,25 @@
+# syntax=docker/sandbox-kit:3
+# The node-web stack kit: a mixin applied after base. It adds mise, which
+# installs the Node version the repo picks (.nvmrc, .node-version or
+# .tool-versions), with corepack enabled so the repo's `packageManager` picks
+# pnpm or yarn. It preinstalls the OS packages Playwright's browsers need, but
+# no Node version and no browsers: those come from the repo. Docker and Docker
+# Compose already ship with the stock claude workload.
+schemaVersion: "3"
+kind: mixin
+displayName: agent-sandboxes node-web
+description: mise (repo-chosen Node), corepack and Playwright OS dependencies for Node web apps
+provides: ["agent-sandboxes-node-web@0.1.0"]
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        # A mixin is a file overlay, so packages are installed once, when the
+        # sandbox is created. Same flags as `playwright install-deps`.
+        - command: >-
+            apt-get update -q
+            && grep -v '^#' /usr/local/share/agent-sandboxes/playwright-deps.txt
+            | DEBIAN_FRONTEND=noninteractive xargs apt-get install -y -q --no-install-recommends
+          user: "0"
+          description: Install the OS packages Playwright's browsers need
