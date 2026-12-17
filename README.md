@@ -30,6 +30,7 @@ Use `--stack godot` for a Godot 4 game, and leave out `--stack` for anything els
 | `setup <owner/repo>` | Runs the repo's setup steps again in its sandbox. |
 | `check-repo <owner/repo>` | Reports whether the repo is safe for an agent that merges on green CI. |
 | `apply-workflow-patch <owner/repo> <pr>` | Applies a workflow change an agent proposed in a PR. |
+| `sync-toolchain <name>` | Opens PRs that keep tool versions the same across your repos. |
 | `mint-token <owner/repo>` | Prints a GitHub token for one repo. `sbx` runs it for you. |
 | `selftest` | Tests the kits end to end in a temporary sandbox. |
 

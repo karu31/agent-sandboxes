@@ -27,15 +27,17 @@ Tests spawn the CLI as a black box. Its external dependencies are injected throu
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `AGENT_SANDBOXES_HOME` | `%USERPROFILE%\.agent-sandboxes` | Directory with the App config, private key and the owner's setup files |
+| `AGENT_SANDBOXES_HOME` | `%USERPROFILE%\.agent-sandboxes` | Directory with the App config, private key, and the owner's setup files and toolchains |
 | `AGENT_SANDBOXES_GITHUB_API` | `https://api.github.com` | GitHub REST API base URL |
 | `AGENT_SANDBOXES_SBX` | `sbx` | `sbx` executable |
 
-The owner's credentials for `check-repo` and `apply-workflow-patch` come from `GH_TOKEN`, so tests set it to a fake token, or put a fake `gh` first on `PATH`.
+The owner's credentials for `check-repo`, `apply-workflow-patch` and `sync-toolchain` come from `GH_TOKEN`, so tests set it to a fake token, or put a fake `gh` first on `PATH`.
 
 `test/apply-workflow-patch.test.js` serves the PR from the fake GitHub server with a `clone_url` on a local git smart-HTTP server (`git http-backend` over a temp bare repo, which answers 401 without the owner's token, like GitHub). It checks the commit pushed to the PR branch, the comment, that git and the API only got the owner's token and that it's never printed, and that each refusal (no or several patch blocks, paths outside `.github/workflows/`, a diff that doesn't apply or is already applied, a fork, a closed PR, a moved branch, a rejected push) exits 1 with the branch unchanged and no comment. It needs only git.
 
 `test/check-repo.test.js` serves a repo that meets every requirement from the fake GitHub server, then breaks one requirement per test, and checks the report line, that warnings still exit 0, and that the check fails with exit 1 and no report when it can't run. `test/new-sandbox.test.js` uses the same compliant repo, and a fake `sbx` reply as the clone's Claude settings.
+
+`test/sync-toolchain.test.js` keeps the repos' branches and PRs in memory behind the fake GitHub server, and checks each report line and that nothing is written when it shouldn't be.
 
 `test/blocker.test.js` feeds each command in `test/blocker-cases.tsv` as a `PreToolUse` event to the blocker inside a real sandbox built from `kits/base`, and checks the decision (dcg denies through JSON `permissionDecision: deny` and exit 0). It needs sbx, so it runs only on the Windows host, from a clone on the Windows filesystem, when `AGENT_SANDBOXES_KIT_TESTS=1` is set; elsewhere, CI included, it's skipped. It creates and removes a `blocker-test-<pid>` sandbox and takes about a minute once the kit is cached:
 
