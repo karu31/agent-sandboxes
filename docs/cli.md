@@ -174,3 +174,43 @@ Step by step:
 Errors, each with exit 1 and nothing pushed: no `diff workflow-patch` block (or more than one), a block that isn't a diff, paths outside `.github/workflows/`, a diff that doesn't apply to the branch (or is already applied), a PR from a fork, a closed PR, and a branch that moved while the command ran (run it again).
 
 It uses the owner's credentials like `check-repo` (`GH_TOKEN`, `GITHUB_TOKEN`, else `gh auth token`), for both the API and git. The token needs the `workflow` scope, which `gh auth login` grants by default (`gh auth status` lists it). Git gets the token only through its environment, and any configured credential helper is switched off for these git commands, so it can't prompt or use another account. Host git and network access to GitHub are required.
+
+## `sync-toolchain <name> [--dry-run]`
+
+Keeps tool versions the same across several of your repos, with one place to change them (ADR-0005). A toolchain is two files in `%USERPROFILE%\.agent-sandboxes\toolchains\`:
+
+- `<name>.env`: the versions. Only comments and plain `NAME=value` lines are accepted, because install scripts source the file.
+
+  ```sh
+  # Godot_v<version>-stable_linux.x86_64.zip
+  GODOT_VERSION=4.8
+  GODOT_SHA256=df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+  ```
+
+- `<name>.repos.txt`: the repos that share them, one `<owner/repo>` per line.
+
+Each of those repos has a copy of the versions at its root, `toolchain.env`, that its install script reads. The command opens a PR in every repo whose copy differs:
+
+```
+node C:\path\to\agent-sandboxes\bin\agent-sandboxes.js sync-toolchain godot
+PR   acme/platformer: opened https://github.com/acme/platformer/pull/12 (GODOT_VERSION 4.7.2 -> 4.8)
+OK   acme/puzzle: up to date
+```
+
+To change a version:
+
+1. Change it and its SHA-256 in `<name>.env`. GitHub gives a release asset's digest: `gh api repos/<owner>/<repo>/releases/tags/<tag> --jq '.assets[] | .name + " " + .digest'`.
+2. Run `sync-toolchain <name>`. `--dry-run` only says what it would do.
+3. Merge each repo's PR when its CI passes. If the new version needs other changes in a repo, push them to the PR's branch, `chore/sync-<name>-toolchain`.
+
+| Report | Meaning |
+| --- | --- |
+| `PR` | It opened a PR, or added a commit to the open one because the versions changed again. |
+| `OPEN` | The open PR already has these versions. |
+| `OK` | The repo's default branch already has them. |
+| `SKIP` | The repo has no `toolchain.env` on its default branch, so it isn't taking part yet. |
+| `FAIL` | Something went wrong in that repo. The others still get their PR, and the exit code is 1. One cause is a leftover `chore/sync-<name>-toolchain` branch without an open PR: delete it first. |
+
+To add a repo, make its install script source `toolchain.env`, commit a copy of `<name>.env` as `toolchain.env` at its root, and add the repo to `<name>.repos.txt`. Pin a tool that only one repo uses in that repo instead. If agents shouldn't change the versions on their own, own `/toolchain.env` in the repo's CODEOWNERS.
+
+It runs as the owner, with the same credentials as `check-repo`, and needs write access to each repo.

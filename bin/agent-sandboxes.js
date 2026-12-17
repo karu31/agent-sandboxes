@@ -7,6 +7,7 @@ import { mintToken } from '../lib/commands/mint-token.js';
 import { newSandbox } from '../lib/commands/new-sandbox.js';
 import { selftest } from '../lib/commands/selftest.js';
 import { setup } from '../lib/commands/setup.js';
+import { syncToolchain } from '../lib/commands/sync-toolchain.js';
 
 const USAGE = `usage: agent-sandboxes <command> [args]
 
@@ -18,7 +19,8 @@ commands:
                                             create the repo's sandbox, set the repo up and print the SSH host
   selftest [--repo <owner/repo>] [--ref <branch>]
                                             check the kits end to end in a sandbox built from the fixture
-  setup <owner/repo>                        run the repo's setup steps in its existing sandbox`;
+  setup <owner/repo>                        run the repo's setup steps in its existing sandbox
+  sync-toolchain <name> [--dry-run]         open PRs that bring every repo sharing the toolchain to its versions`;
 
 const commands = {
   'apply-workflow-patch': applyWorkflowPatch,
@@ -27,6 +29,7 @@ const commands = {
   'new-sandbox': newSandbox,
   selftest,
   setup,
+  'sync-toolchain': syncToolchain,
 };
 
 async function main(argv) {
